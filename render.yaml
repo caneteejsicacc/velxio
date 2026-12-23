@@ -1,0 +1,30 @@
+# Render Blueprint for Velxio ONLY (the simulator and its compile server). Examinus is hosted elsewhere.
+# Dashboard: New → Blueprint → pick this repository (and branch). See deploy/README.md ("Render").
+#
+# This needs a PAID instance: the free plan has no persistent disk, sleeps after 15 minutes idle and has 512 MB of RAM,
+# which is not enough to compile for the ESP32. Pick a size and price on https://render.com/pricing: the plan below is
+# a starting point (at least 2 GB of RAM), not a measured need. ESP32 labs run one emulator per student on the server.
+services:
+  - type: web
+    name: velxio-lab
+    runtime: docker
+    dockerfilePath: ./deploy/render/Dockerfile
+    dockerContext: .
+    plan: standard
+    # A push would redeploy and restart it mid-class: deploy by hand.
+    autoDeploy: false
+    # Velxio's nginx always listens on 80.
+    healthCheckPath: /health
+    envVars:
+      - key: PORT
+        value: "80"
+      - key: VELXIO_NEWS
+        value: "off"
+      # The origin the browser loads the editor from, for CORS. The editor and the API are served together here, so this
+      # is this service's own address: set it to https://<your-service>.onrender.com after the first deploy.
+      - key: FRONTEND_URL
+        sync: false
+    disk:
+      name: velxio-data
+      mountPath: /data
+      sizeGB: 10
