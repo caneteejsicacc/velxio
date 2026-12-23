@@ -1,0 +1,55 @@
+# Velxio for a classroom, free to run on any computer with Docker: the simulator plus a free Cloudflare quick tunnel
+# that gives it a public https address with no router or firewall changes.
+#
+#   docker compose -f deploy/docker-compose.yml up -d --build
+#   docker compose -f deploy/docker-compose.yml logs tunnel | grep trycloudflare   # the public address
+#
+# See deploy/README.md. Velxio only: this has nothing to do with the rest of Examinus.
+services:
+  velxio:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    image: velxio-examinus:local
+    container_name: velxio
+    restart: unless-stopped
+    environment:
+      # The editor's "What's New" feed would otherwise call velxio.dev.
+      VELXIO_NEWS: "off"
+    volumes:
+      # These keep the Arduino tools and build caches: without them every restart re-downloads the tools
+      # (about 6 minutes) and the first ESP32 compile (about 4 minutes) runs from scratch.
+      - velxio-data:/app/data
+      - velxio-arduino-libs:/root/.arduino15
+      - velxio-arduino-user-libs:/root/Arduino
+      - velxio-ccache:/var/cache/ccache
+      - velxio-build:/var/lib/velxio-build
+    # Reachable from this computer only; the tunnel below is the way in from outside.
+    ports:
+      - "127.0.0.1:3080:80"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1/ >/dev/null || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 600s # the first start downloads the Arduino tools
+
+  tunnel:
+    image: cloudflare/cloudflared:latest
+    container_name: velxio-tunnel
+    restart: unless-stopped
+    depends_on:
+      velxio:
+        condition: service_healthy
+    # Quick tunnel: a random https://<words>.trycloudflare.com address that CHANGES every time this container starts.
+    # For a fixed address, make a named tunnel in your Cloudflare account (needs a domain) and replace this command with
+    #   command: tunnel --no-autoupdate run
+    # plus  environment: [TUNNEL_TOKEN=<the token>]  (keep the token in a .env file, never in git).
+    command: tunnel --no-autoupdate --url http://velxio:80
+
+volumes:
+  velxio-data:
+  velxio-arduino-libs:
+  velxio-arduino-user-libs:
+  velxio-ccache:
+  velxio-build:

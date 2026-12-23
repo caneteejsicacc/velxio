@@ -12,8 +12,10 @@ import { applyStripLayout, STRIP_BELOW_CLASS } from './headerStripFit';
 import './LanguageSwitcher.css';
 
 const GITHUB_URL = 'https://github.com/davidmonterocrespo24/velxio';
+// Where the source of THIS (modified) deployment is, for the credit under AGPLv3 section 13.
+const SOURCE_URL = 'https://github.com/ejluv143/velxio';
 // What this deployment calls itself in the header. The credit to the project it is built on stays next to it.
-const BRAND_NAME = 'Examinus Labs';
+const BRAND_NAME = 'Examinus Lab';
 const DISCORD_URL = 'https://discord.gg/3mARjJrh4E';
 
 interface AppHeaderProps {
@@ -155,10 +157,10 @@ export const AppHeader: React.FC<AppHeaderProps> = ({ editorMenu, editorToolbar 
             </Link>
             <a
               className="header-powered"
-              href={GITHUB_URL}
+              href={SOURCE_URL}
               target="_blank"
               rel="noopener noreferrer"
-              title="Velxio, the open-source simulator this site runs on (AGPLv3)"
+              title="Velxio, the open-source simulator this site runs on (AGPLv3). Source of this version"
             >
               Powered by Velxio
             </a>
